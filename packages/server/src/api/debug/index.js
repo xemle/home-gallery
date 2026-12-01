@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import Logger from '@home-gallery/logger'
 
 const log = Logger('server.api.debug');
@@ -12,16 +13,17 @@ export async function debugApi(context) {
     return
   }
 
-  const generateToken = () => {
-    return 'xxxxxx-xxxxxx'.replace(/x/g, () => {
-      const r = (Math.random() * 16 | 0) & 0x0f
-      return r.toString(16)
-    })
-  }
+  const generateToken = () => crypto.randomBytes(16).toString('hex')
 
   const debugToken = remoteConsoleToken?.length > 4 ? remoteConsoleToken : generateToken()
 
   log.warn(`Remote debug token is: ${debugToken}`)
+
+  const isValidToken = (token) => {
+    const a = Buffer.from(String(token))
+    const b = Buffer.from(String(debugToken))
+    return a.length == b.length && crypto.timingSafeEqual(a, b)
+  }
 
   const requiredProperties = ['clientId', 'date', 'debugToken', 'debugSession', 'method', 'args']
 
@@ -31,7 +33,7 @@ export async function debugApi(context) {
         return false
       }
     }
-    if (data.debugToken != debugToken) {
+    if (!isValidToken(data.debugToken)) {
       return false
     }
 
