@@ -29,17 +29,23 @@ const createByteProgressLog = (totalBytes: number, intervalMs: number) => {
 const createSha1 = (filename, progress, cb) => {
   var input = fs.createReadStream(filename);
   var digest = crypto.createHash('sha1');
+  let error: Error | null = null;
 
   const destroyStream = () => {
     input.destroy();
   }
   process.on('SIGINT', destroyStream)
 
-  input.addListener('error', cb);
+  input.addListener('error', err => {
+    error = err;
+  });
   input.addListener('data', data => digest.update(data));
   input.addListener('data', progress);
   input.addListener('close', () => {
     process.off('SIGINT', destroyStream);
+    if (error) {
+      return cb(error);
+    }
     cb(null, digest.digest('hex'));
   });
 
