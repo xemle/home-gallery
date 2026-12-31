@@ -113,6 +113,7 @@ See [home-gallery.org/docs](https://home-gallery.org/docs/index.html) for genera
 - Face detection and search by similar faces
 - Expressive query language with and, or, not operands
 - GEO location reverse lookups
+- Zoom in on the map to see camera direction arrows on individual photos with EXIF `GPSImgDirection`. Open a marker to see the bearing. Magnetic bearings are shown as recorded, without conversion to true north. For existing photos, rebuild the database from the extracted metadata to include direction data.
 - Simple mobile app through [PWA](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps) support
 - Tagging, single and multi selection
 - Support of read only and offline media sources. Once the preview files are generated and their meta data are extracted, the original sources are not touched and required any more. So media from offline disk need to be extracted only once and the disk can stay offline on next runs
