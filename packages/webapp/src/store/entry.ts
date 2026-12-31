@@ -11,6 +11,7 @@ export type Entry = TDatabaseEntry & {
   height: number
   latitude: number
   longitude: number
+  imageDirection?: { degrees: number, reference?: 'true' | 'magnetic' }
   tags: string[]
   appliedEventIds?: string[],
   textCache?: string | false

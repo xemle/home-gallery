@@ -2,6 +2,16 @@
 
 @import "tailwindcss";
 
+.map-camera-direction {
+  @apply pointer-events-none absolute bottom-0 right-0 grid size-5 place-items-center rounded-full bg-black/75;
+}
+
+.map-camera-direction::after {
+  content: '';
+  @apply size-3 bg-white;
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+
 @theme {
   --color-primary: var(--color-teal-500);
   --color-primary-50: var(--color-teal-50);

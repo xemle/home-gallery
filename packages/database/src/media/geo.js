@@ -17,16 +17,34 @@ const getExifGeo = exif => {
   }
 }
 
-export const getGeo = (entry) => {
-  const metaEntries = getMetaEntries(entry)
-  const metaGeo = metaEntries.reduce((geo, entry) => geo || getExifGeo(entry.meta?.exif), false)
-  if (metaGeo) {
-    return metaGeo
+const getImageDirection = exif => {
+  const degrees = exif?.GPSImgDirection
+  if (!Number.isFinite(degrees) || degrees < 0 || degrees >= 360) {
+    return
   }
 
-  const allEntries = [entry, ...(entry.sidecars || [])]
-  const allGeo = allEntries.reduce((geo, entry) => geo || getExifGeo(entry.meta?.exif), false)
-  return allGeo ? allGeo : {}
+  const ref = exif.GPSImgDirectionRef
+  if (ref === 'M' || ref === 'Magnetic North') {
+    return { degrees, reference: 'magnetic' }
+  }
+  if (ref === 'T' || ref === 'True North') {
+    return { degrees, reference: 'true' }
+  }
+  return { degrees }
+}
+
+export const getGeo = (entry) => {
+  // A metadata sidecar may correct the location without specifying a camera direction.
+  let geo, imageDirection
+  for (const source of [...getMetaEntries(entry), entry, ...(entry.sidecars || [])]) {
+    const exif = source.meta?.exif
+    geo ||= getExifGeo(exif)
+    imageDirection ||= getImageDirection(exif)
+    if (geo && imageDirection) {
+      return { ...geo, imageDirection }
+    }
+  }
+  return geo || {}
 }
 
 export const geoLocationMapper = {
